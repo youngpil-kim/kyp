@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+      .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+      h2 { color: #2db400; text-align: center; }
+      label { font-weight: bold; display: block; margin-top: 15px; }
+      input, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+      textarea { height: 100px; }
+      button { background-color: #2db400; color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+      button:hover { background-color: #269600; }
+      .loading { text-align: center; display: none; margin-top: 10px; color: #666; }
+      #resultBox { margin-top: 20px; display: none; }
+      pre { background: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px solid #ddd; white-space: pre-wrap; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>🎤 노래방 설치 블로그 AI</h2>
+
+      <label>📍 설치 장소</label>
+      <input type="text" id="location" placeholder="예: 서울 강남구 아파트 거실">
+
+      <label>💻 기기 모델</label>
+      <input type="text" id="model" placeholder="예: 태진 B2 금영 음향 세트">
+
+      <label>✨ 강조할 점 (특징)</label>
+      <textarea id="highlights" placeholder="예: 층간소음 방지 매트 시공, 깔끔한 선 정리"></textarea>
+
+      <button onclick="generate()">🚀 블로그 포스팅 생성하기</button>
+      <div class="loading" id="loadingText">AI가 포스팅을 작성 중입니다... ⏳</div>
+
+      <div id="resultBox">
+        <label>📋 완성된 블로그 글 (복사해서 사용하세요)</label>
+        <pre id="resultText"></pre>
+        <button style="background-color: #03c75a;" onclick="copyResult()">📋 글 내용 복사하기</button>
+      </div>
+    </div>
+
+    <script>
+      function generate() {
+        var location = document.getElementById('location').value;
+        var model = document.getElementById('model').value;
+        var highlights = document.getElementById('highlights').value;
+
+        if (!location || !model) {
+          alert('설치 장소와 기기 모델은 필수입니다!');
+          return;
+        }
+
+        document.getElementById('loadingText').style.display = 'block';
+        document.getElementById('resultBox').style.display = 'none';
+
+        google.script.run
+          .withSuccessHandler(function(content) {
+            document.getElementById('loadingText').style.display = 'none';
+            document.getElementById('resultText').innerText = content;
+            document.getElementById('resultBox').style.display = 'block';
+          })
+          .withFailureHandler(function(err) {
+            document.getElementById('loadingText').style.display = 'none';
+            alert('오류가 발생했습니다: ' + err.message);
+          })
+          .generateBlogPost({ location: location, model: model, highlights: highlights });
+      }
+
+      function copyResult() {
+        var text = document.getElementById('resultText').innerText;
+        navigator.clipboard.writeText(text).then(function() {
+          alert('클립보드에 복사되었습니다! 네이버 블로그에 붙여넣으세요.');
+        }, function(err) {
+          alert('복사 실패: ' + err);
+        });
+      }
+    </script>
+  </body>
+</html>
